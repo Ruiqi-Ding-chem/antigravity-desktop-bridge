@@ -1,0 +1,15 @@
+{
+  "name": "antigravity-desktop-bridge",
+  "owner": {
+    "name": "Ruiqi Ding",
+    "url": "https://github.com/Ruiqi-Ding-chem"
+  },
+  "plugins": [
+    {
+      "name": "antigravity-desktop-bridge",
+      "source": "./",
+      "description": "Unofficial: let Claude Code hand tasks to the Google Antigravity desktop app on Windows and bring the answers back.",
+      "version": "0.1.0"
+    }
+  ]
+}

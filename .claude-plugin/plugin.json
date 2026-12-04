@@ -1,0 +1,13 @@
+{
+  "name": "antigravity-desktop-bridge",
+  "description": "Unofficial: let Claude Code hand tasks to the Google Antigravity desktop app on Windows and bring the answers back, pinned to a Gemini model of your choice. Read the README's risk section first.",
+  "version": "0.1.0",
+  "author": {
+    "name": "Ruiqi Ding",
+    "url": "https://github.com/Ruiqi-Ding-chem"
+  },
+  "homepage": "https://github.com/Ruiqi-Ding-chem/antigravity-desktop-bridge",
+  "repository": "https://github.com/Ruiqi-Ding-chem/antigravity-desktop-bridge",
+  "license": "MIT",
+  "keywords": ["antigravity", "gemini", "google", "windows", "multi-agent", "second-opinion"]
+}
