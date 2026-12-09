@@ -57,7 +57,9 @@ python -I "$env:USERPROFILE\.claude\skills\antigravity-bridge\scripts\agy_task.p
 
 ## Models
 
-`--model` needs a full slug. Short names such as `neon` are silently ignored and the app's fallback model runs instead. The default is `gemini-4-neon-high`. Other slugs seen in Antigravity 2.34: `gemini-4-neon-xhigh`, `-medium`, `-low`, `gemini-4-carbon-high`, `gemini-4-argon-high` and `gemini-3.8-flash-high`. Which ones you can use depends on your plan.
+`--model` needs the full slug of a model that is in the app's model menu. agentapi drops anything else without an error and runs the fallback model (Hydrogen) instead. That includes short names such as `neon`, the aliases `flash`/`pro` that agentapi's help lists, internal `MODEL_PLACEHOLDER_*` ids, and models that have left the menu. The script refuses short names and known removed slugs; `--force` sends them anyway.
+
+The default is `gemini-4-neon-high`. Slugs in the menu with Antigravity 2.39 (2026-12): `gemini-4-neon-xhigh`, `-high`, `-medium`, `-low`; `gemini-4-carbon-high`, `-medium`, `-low`; `gemini-4-hydrogen-tiered-high`, `-xhigh`. Gemini 3.8 Flash and Gemini 4 Argon were in the 2.34 menu but are gone in 2.39, so `gemini-3.8-flash-high` and `gemini-4-argon-high` now run Hydrogen. Menus can differ between plans.
 
 To find the slug of a model in the app's menu, pick it in the app, send any message, then ask Claude to run `models`.
 

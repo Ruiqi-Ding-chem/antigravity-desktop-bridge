@@ -117,8 +117,20 @@ class TestConversations(Base):
     def test_default_model(self):
         self.assertEqual(self.call('new', '--prompt', 'hi')['model'], agy.DEFAULT_MODEL)
 
-    def test_short_name_warns(self):
-        res = self.call('new', '--prompt', 'hi', '--model', 'neon')
+    def test_short_name_refused(self):
+        for name in ('neon', 'flash', 'MODEL_PLACEHOLDER_M318'):
+            self.assertIn('not a full model slug', self.call('new', '--prompt', 'hi', '--model', name)['error'])
+
+    def test_removed_model_refused(self):
+        self.assertIn('no longer in', self.call('new', '--prompt', 'hi', '--model', 'gemini-3.8-flash-high')['error'])
+
+    def test_force_sends_anyway_and_warns(self):
+        res = self.call('new', '--prompt', 'hi', '--model', 'neon', '--force')
+        self.assertEqual(res['model'], 'gemini-4-hydrogen-tiered-high')
+        self.assertIn('model menu', res['warning'])
+
+    def test_unknown_full_slug_warns(self):
+        res = self.call('new', '--prompt', 'hi', '--model', 'gemini-9-imaginary-high')
         self.assertEqual(res['model'], 'gemini-4-hydrogen-tiered-high')
         self.assertIn('warning', res)
 

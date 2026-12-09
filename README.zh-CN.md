@@ -57,7 +57,9 @@ python -I "$env:USERPROFILE\.claude\skills\antigravity-bridge\scripts\agy_task.p
 
 ## 模型
 
-`--model` 必须写完整的型号名（slug）。像 `neon` 这样的简称会被悄悄忽略，应用会改用它的后备模型。默认是 `gemini-4-neon-high`。在 Antigravity 2.34 里见到的其他型号名有：`gemini-4-neon-xhigh`、`-medium`、`-low`，`gemini-4-carbon-high`，`gemini-4-argon-high` 和 `gemini-3.8-flash-high`。能用哪些取决于你的订阅方案。
+`--model` 必须写应用模型菜单里现有模型的完整型号名（slug）。其他写法 agentapi 都会不报错地丢掉，改用后备模型（Hydrogen）。这包括 `neon` 这样的简称、agentapi 帮助里列出的 `flash`/`pro` 别名、内部的 `MODEL_PLACEHOLDER_*` 编号，以及已经从菜单里移除的模型。脚本会拒绝简称和已知被移除的型号名；加 `--force` 可以强行发送。
+
+默认是 `gemini-4-neon-high`。Antigravity 2.39（2026 年 12 月）菜单里的型号名有：`gemini-4-neon-xhigh`、`-high`、`-medium`、`-low`；`gemini-4-carbon-high`、`-medium`、`-low`；`gemini-4-hydrogen-tiered-high`、`-xhigh`。Gemini 3.8 Flash 和 Gemini 4 Argon 在 2.34 的菜单里有，2.39 里已经没有了，所以 `gemini-3.8-flash-high` 和 `gemini-4-argon-high` 现在会跑成 Hydrogen。不同订阅方案的菜单可能不同。
 
 想知道应用菜单里某个模型的型号名：在应用里选中它，随便发一条消息，然后让 Claude 运行 `models`。
 

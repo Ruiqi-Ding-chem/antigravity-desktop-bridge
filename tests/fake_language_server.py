@@ -20,7 +20,7 @@ if mode == 'garbage':
     print('panic: bad token %s' % os.environ.get('ANTIGRAVITY_CSRF_TOKEN'))
     sys.exit(2)
 
-AVAILABLE = {'gemini-4-neon-high', 'gemini-4-neon-xhigh', 'gemini-4-carbon-high', 'gemini-3.8-flash-high'}
+AVAILABLE = {'gemini-4-neon-high', 'gemini-4-neon-xhigh', 'gemini-4-neon-low', 'gemini-4-carbon-high'}
 assert args[0] == 'agentapi'
 
 

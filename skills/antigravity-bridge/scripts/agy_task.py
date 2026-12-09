@@ -6,7 +6,7 @@ model. The Antigravity window must be open. Read the README's risk section befor
 
   python -I agy_task.py status
   python -I agy_task.py models
-  python -I agy_task.py new  --prompt-file F [--model gemini-4-neon-high] [--title T] [--wait 900]
+  python -I agy_task.py new  --prompt-file F [--model gemini-4-neon-high] [--title T] [--wait 900] [--force]
   python -I agy_task.py send CONVERSATION_ID --prompt-file F [--wait 900]
   python -I agy_task.py read CONVERSATION_ID [--all]
 
@@ -17,7 +17,7 @@ Environment: ANTIGRAVITY_LS_EXE (path to language_server.exe, if it is not found
 """
 import argparse, glob, json, os, re, subprocess, sys, time
 
-__version__ = '0.1.0'
+__version__ = '0.1.1'
 
 for _s in (sys.stdout, sys.stderr):
     try:
@@ -29,12 +29,17 @@ AG = os.path.join(os.path.expanduser('~'), '.gemini', 'antigravity')
 BRAIN = os.path.join(AG, 'brain')
 DEFAULT_EXE = os.path.expandvars(r'%LOCALAPPDATA%\Programs\antigravity\resources\bin\language_server.exe')
 DEFAULT_MODEL = 'gemini-4-neon-high'
-# Full model slugs seen in Antigravity 2.34 (2026-11). Short names such as "carbon" or "neon" are ignored
-# by agentapi, which then runs the app's fallback model instead; `models` shows what really ran.
+# agentapi honours --model only for a full slug of a model that is in the app's own model menu. Anything
+# else is dropped without an error and the app's fallback model (Hydrogen) runs instead. That includes short
+# names ("neon", "flash"), the aliases flash/pro/flash_lite that agentapi's help lists, internal
+# MODEL_PLACEHOLDER_* ids, and slugs of models that have left the menu.
+# Menu slugs seen with language server 2.39 (2026-12). Gemini 3.8 Flash and Gemini 4 Argon were in the
+# menu with 2.34 but are gone in 2.39; asking for them now runs Hydrogen. Menus can differ between plans.
 KNOWN_MODELS = ['gemini-4-neon-xhigh', 'gemini-4-neon-high', 'gemini-4-neon-medium', 'gemini-4-neon-low',
                 'gemini-4-carbon-high', 'gemini-4-carbon-medium', 'gemini-4-carbon-low',
-                'gemini-4-argon-high', 'gemini-4-hydrogen-tiered-high', 'gemini-4-hydrogen-tiered-xhigh',
-                'gemini-3.8-flash-high', 'gemini-3.5-flash-lite']
+                'gemini-4-hydrogen-tiered-high', 'gemini-4-hydrogen-tiered-xhigh']
+REMOVED_MODELS = ['gemini-3.8-flash-high', 'gemini-3.5-flash-lite', 'gemini-4-argon-high']
+FULL_SLUG = re.compile(r'gemini-\d+(\.\d+)?-[a-z]+(-[a-z]+)*')
 QUIET_SECONDS = 6   # the transcript must be unchanged this long before an answer counts as final
 POLL_SECONDS = 3
 SAFE_ID = re.compile(r'[0-9A-Za-z-]{8,64}')
@@ -208,8 +213,9 @@ def report(cid, turn, requested):
     if not turn['answer']:
         res['status'] = 'still working when waiting stopped. Use: read %s' % cid
     if requested and turn['model'] and turn['model'] != requested:
-        res['warning'] = ('ran on %s, not the requested %s: check the slug with `models`, or the model may '
-                          'not be available on this plan' % (turn['model'], requested))
+        res['warning'] = ('ran on %s, not the requested %s: agentapi only honours models that are in the '
+                          "app's model menu. Open the menu in the app to see which ones are there now"
+                          % (turn['model'], requested))
     return res
 
 
@@ -237,13 +243,22 @@ def cmd_models(a):
             m = s.get('model')
             if m:
                 seen[m] = seen.get(m, 0) + 1
-    out({'default': DEFAULT_MODEL, 'known_slugs': KNOWN_MODELS, 'actually_used_on_this_pc': seen,
-         'note': 'Pass a full slug. A menu name such as "Gemini 4 Neon (High)" is gemini-4-neon-high. To find '
-                 'the slug of a new model, pick it in the app, send any message, then run models again.'})
+    out({'default': DEFAULT_MODEL, 'known_slugs': KNOWN_MODELS, 'removed_from_menu': REMOVED_MODELS,
+         'actually_used_on_this_pc': seen,
+         'note': "Pass a full slug of a model in the app's menu; others silently run the fallback model. "
+                 'A menu name such as "Gemini 4 Neon (High)" is gemini-4-neon-high. To find the slug of a '
+                 'new model, pick it in the app, send any message, then run models again.'})
 
 
 def cmd_new(a):
     prompt = read_prompt(a)
+    if a.model and not a.force:
+        if not FULL_SLUG.fullmatch(a.model):
+            die('%r is not a full model slug; agentapi would ignore it and run the fallback model. Use one '
+                'such as %s (see `models`), or pass --force to send it anyway.' % (a.model, DEFAULT_MODEL))
+        if a.model in REMOVED_MODELS:
+            die("%s is no longer in Antigravity's model menu (removed by 2.39), so the fallback model would "
+                'run instead. Pick another (see `models`), or pass --force if your menu still has it.' % a.model)
     args = ['new-conversation']
     if a.model:
         args.append('--model=' + a.model)
@@ -290,6 +305,8 @@ def build_parser():
         p.add_argument('--wait', type=float, default=900, help='seconds to wait for the answer')
     n.add_argument('--model', default=DEFAULT_MODEL, help='full model slug (default: %(default)s)')
     n.add_argument('--title', help='conversation title shown in the app')
+    n.add_argument('--force', action='store_true',
+                   help='send --model even if it is not a full slug or was removed from the menu')
     r = sub.add_parser('read'); r.set_defaults(f=cmd_read); r.add_argument('conversation_id')
     r.add_argument('--all', action='store_true')
     return ap

@@ -9,7 +9,7 @@
       "name": "antigravity-desktop-bridge",
       "source": "./",
       "description": "Unofficial: let Claude Code hand tasks to the Google Antigravity desktop app on Windows and bring the answers back.",
-      "version": "0.1.0"
+      "version": "0.1.1"
     }
   ]
 }
