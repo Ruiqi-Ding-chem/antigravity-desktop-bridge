@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.1 (unreleased)
+
+- Found why runs landed on Hydrogen: agentapi honours `--model` only for models in the app's model menu, and silently runs the fallback model for anything else.
+- `new` now refuses short names (`neon`, `flash`, internal ids) and slugs known to have left the menu (Gemini 3.8 Flash, Gemini 4 Argon, removed by Antigravity 2.39). `--force` sends them anyway.
+- The model-mismatch warning now says the model is probably not in the app's menu. `models` also lists removed slugs.
+- Known slugs updated for Antigravity 2.39 (language server 2.39.0).
+
 ## 0.1.0 (unreleased)
 
 First public version.

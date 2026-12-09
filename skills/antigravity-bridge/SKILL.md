@@ -28,11 +28,11 @@ What happens:
 ## How to dispatch
 
 1. **Check the app:** run `status`. If `antigravity_running` is false, ask the user to open the Antigravity window. Fix anything listed under `problems` first.
-2. **Choose the model.** Pass a full slug: short names like "carbon" or "neon" are silently ignored, and the app's fallback model runs instead.
+2. **Choose the model.** Pass a full slug of a model that is in the app's model menu. agentapi drops anything else without an error and runs the fallback model (Hydrogen) instead. That covers short names ("carbon", "flash"), internal ids, and models that have left the menu. The script refuses short names and the slugs it knows were removed; `--force` sends them anyway.
    - Default: `gemini-4-neon-high`, the menu's "Gemini 4 Neon (High)". The script uses it when `--model` is left out.
    - `gemini-4-neon-xhigh` thinks longer. It is slower and a little better on hard reasoning.
    - `gemini-4-carbon-high` is for the hardest long-horizon work, or when the user asks for Carbon.
-   - `gemini-3.8-flash-high` is for quick, cheap subtasks.
+   - `gemini-4-neon-low` is for quick, cheap subtasks. (Gemini 3.8 Flash and Gemini 4 Argon left the menu with Antigravity 2.39, so their slugs now run Hydrogen.)
    - If the user names a model, use exactly that slug. `models` lists the known slugs and the ones that actually ran on this PC. Which models are available depends on the user's plan.
 3. **Write a self-contained prompt** in a UTF-8 file and pass `--prompt-file`. The agent cannot see this conversation, so give it:
    - the goal, the inputs as absolute paths, and what you want back;
@@ -47,8 +47,8 @@ What happens:
 ## Command reference
 
 - `status`: is the app running, where is the language server, which version.
-- `models`: known slugs, the default, and the slugs that actually ran on this PC.
-- `new --prompt-file F [--model SLUG] [--title T] [--wait S]`: start a conversation and wait for its answer (default 900 s).
+- `models`: known slugs, slugs removed from the menu, the default, and the slugs that actually ran on this PC.
+- `new --prompt-file F [--model SLUG] [--title T] [--wait S] [--force]`: start a conversation and wait for its answer (default 900 s). `--force` sends a `--model` the script would otherwise refuse.
 - `send ID --prompt-file F [--wait S]`: follow up in the same conversation.
 - `read ID [--all]`: show the last answer, or every turn.
 

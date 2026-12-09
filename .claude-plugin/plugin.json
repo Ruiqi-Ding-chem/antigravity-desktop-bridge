@@ -1,7 +1,7 @@
 {
   "name": "antigravity-desktop-bridge",
   "description": "Unofficial: let Claude Code hand tasks to the Google Antigravity desktop app on Windows and bring the answers back, pinned to a Gemini model of your choice. Read the README's risk section first.",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "author": {
     "name": "Ruiqi Ding",
     "url": "https://github.com/Ruiqi-Ding-chem"
