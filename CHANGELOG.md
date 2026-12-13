@@ -6,6 +6,7 @@
 - Found that `agentapi send-message --as-user` is refused from outside ("can only be used by a sidecar, such as a scheduled automation", language server 2.40.0).
 - `status` adds a note when the language server version differs from 2.40.0, the version these limits were last checked on.
 - Tested with Antigravity 2.40 (language server 2.40.0).
+- The Chinese README is removed; the README is English only, so there is one description to keep up to date.
 
 ## 0.1.1 (unreleased)
 
