@@ -1,7 +1,5 @@
 # antigravity-desktop-bridge
 
-[中文说明](README.zh-CN.md)
-
 A Claude Code skill that lets Claude hand a task, or part of one, to the **Google Antigravity desktop app on Windows** and bring the answer back. The conversation appears in your Antigravity window, starts without you pressing Send, and runs on the Gemini model Claude picks (for example Gemini 4 Neon or Carbon). Use it to get a second opinion from Gemini, or to give the same task to both and compare.
 
 > **Unofficial and at your own risk.** This uses an undocumented local interface of the Antigravity app, and Google's terms may treat it as a violation that can get your Antigravity access suspended. Read [Risk](#risk) before installing. Not affiliated with or endorsed by Google or Anthropic. Windows only.
