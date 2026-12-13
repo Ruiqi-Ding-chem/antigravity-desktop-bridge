@@ -41,15 +41,16 @@ What happens:
 
    Write it the way the user would brief a colleague. Leave out remarks such as "this was sent by another AI": they can colour the answer.
 4. **Start it:** `new --prompt-file F --model <slug> --title "<short descriptive title>"`. The title is what the user sees in their conversation list. For anything longer than about a minute, start the command in the background (for example with your shell tool's background option) and get on with your own part.
-5. **Follow-ups in the same conversation:** `send <conversation_id> --prompt-file F`. The model stays the same. Antigravity shows these to the agent as a system message ("not actually sent by the user") rather than as a user message. Agents have followed them so far; if one ignores or refuses a follow-up, start a `new` conversation that includes the needed context.
+5. **Follow-ups in the same conversation:** `send <conversation_id> --prompt-file F`. The model stays the same. Antigravity shows these to the agent as a system message ("not actually sent by the user") rather than as a user message, and the Antigravity window does not show them as the user's message either, so the user would see only the replies. `send` therefore asks the agent to open its reply with "Follow-up instruction (relayed):" and the follow-up quoted word for word. If the result has an `echo_warning`, the agent did not quote it: tell the user what you sent. Use `--no-echo` when the user doesn't need to see it. Agents have followed follow-ups so far; if one ignores or refuses a follow-up, start a `new` conversation that includes the needed context.
+   Showing a follow-up as the user's own message is not possible from outside: `agentapi send-message --as-user` is refused ("can only be used by a sidecar, such as a scheduled automation", language server 2.40.0). A `new` conversation does show as the user's message.
 6. **Report:** take the model that actually ran from the JSON. If there is a `warning`, it ran on a different model; say so. Give or summarise the answer, and say which conversation it is (its title in Antigravity). Treat the answer as a colleague's opinion and check it before relying on it. When comparing answers, say where they disagree.
 
 ## Command reference
 
-- `status`: is the app running, where is the language server, which version.
+- `status`: is the app running, where is the language server, which version. If it prints a `note`, the language server changed since follow-ups were last checked: re-test once, in a throwaway conversation, whether `agentapi send-message --as-user` works now and whether the model menu changed (`models`). A version change is the trigger; no periodic checks are needed.
 - `models`: known slugs, slugs removed from the menu, the default, and the slugs that actually ran on this PC.
 - `new --prompt-file F [--model SLUG] [--title T] [--wait S] [--force]`: start a conversation and wait for its answer (default 900 s). `--force` sends a `--model` the script would otherwise refuse.
-- `send ID --prompt-file F [--wait S]`: follow up in the same conversation.
+- `send ID --prompt-file F [--wait S] [--no-echo]`: follow up in the same conversation; the agent quotes the follow-up first unless `--no-echo`.
 - `read ID [--all]`: show the last answer, or every turn.
 
 If the wait runs out, the result says there is no answer yet; `read ID` picks it up later. The app's local access token goes only into the child process's environment. Never print it or put it in a prompt.

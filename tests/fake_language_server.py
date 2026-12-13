@@ -4,7 +4,8 @@ new-conversation [--model=M] [--title=T] PROMPT   writes a made-up transcript un
                                                  the JSON agentapi prints. Unknown slugs fall back to
                                                  Hydrogen, as the real app does.
 send-message ID CONTENT                          appends a follow-up turn, recorded the way the app records it.
-FAKE_MODE=noanswer: the agent starts working but never finishes. FAKE_MODE=garbage: print non-JSON
+FAKE_MODE=noanswer: the agent starts working but never finishes. A follow-up that asks for an echo is
+answered with the quoted follow-up first, as real agents do; FAKE_MODE=noecho skips the quote. FAKE_MODE=garbage: print non-JSON
 that echoes the access token, to check that the caller masks it.
 Every call saves its arguments and the two environment variables to FAKE_BRAIN/../fake_call.json.
 """
@@ -55,9 +56,16 @@ elif args[1] == 'send-message':
     p = os.path.join(brain, cid, '.system_generated', 'logs', 'transcript.jsonl')
     with open(p, encoding='utf-8') as f:
         model = [json.loads(l).get('model') for l in f if '"model"' in l][-1]
+    begin, end = '----- BEGIN FOLLOW-UP -----\n', '\n----- END FOLLOW-UP -----'
+    reply = content
+    if begin in content and mode != 'noecho':
+        body = content.split(begin, 1)[1].split(end, 1)[0]
+        reply = 'Follow-up instruction (relayed):\n> %s\n\ndone' % body
+    elif begin in content:
+        reply = 'done'
     write(cid, [{'type': 'SYSTEM_MESSAGE', 'content': '<SYSTEM_MESSAGE>This message is not actually sent by the '
                  'user. [Message] sender=system content=%s </SYSTEM_MESSAGE>' % content}]
-          + answer_steps(model, content))
+          + answer_steps(model, reply))
     print(json.dumps({'response': {}}))
 else:
     print(json.dumps({'error': 'unknown command'}))

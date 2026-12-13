@@ -67,8 +67,9 @@ To find the slug of a model in the app's menu, pick it in the app, send any mess
 
 - Conversations started this way have no workspace, so the skill tells Claude to give the working folder in every prompt.
 - Antigravity may run commands without asking, so the skill tells Claude to state in every prompt what the agent may change.
-- Antigravity records follow-ups sent through `agentapi` as system messages ("not actually sent by the user"). Agents have followed them so far; if one doesn't, Claude starts a new conversation instead.
-- Tested with Antigravity 2.34 (language server 2.34.0) on Windows 11.
+- Antigravity records follow-ups sent through `agentapi` as system messages ("not actually sent by the user"), and its window does not show them as your message. So `send` asks the agent to open its reply by quoting the follow-up word for word, and the result carries an `echo_warning` if it didn't (`--no-echo` turns this off). `agentapi send-message --as-user` would show them as yours, but Antigravity accepts it only from its own scheduled automations. Agents have followed follow-ups so far; if one doesn't, Claude starts a new conversation instead.
+- `status` adds a note when the language server version differs from the one these limits were checked on (2.40.0), as a reminder to re-check them.
+- Tested with Antigravity 2.34, 2.39 and 2.40 (language server 2.40.0) on Windows 11.
 
 ## Related projects
 
