@@ -67,8 +67,9 @@ python -I "$env:USERPROFILE\.claude\skills\antigravity-bridge\scripts\agy_task.p
 
 - 用这种方式开的对话没有工作区，所以 skill 要求 Claude 每次都在提示词里写明工作文件夹。
 - Antigravity 可能不经确认就执行命令，所以 skill 要求 Claude 每次都在提示词里写明 agent 可以改什么。
-- 通过 `agentapi` 发的追问，Antigravity 会记成系统消息（“not actually sent by the user”，意思是不是用户本人发的）。到目前为止 agent 都照样回答了；如果哪次不回答，Claude 会改为新开一个对话。
-- 测试环境：Windows 11，Antigravity 2.34（language server 2.34.0）。
+- 通过 `agentapi` 发的追问，Antigravity 会记成系统消息（“not actually sent by the user”，意思是不是用户本人发的），它的窗口里也不会显示成你发的消息。所以 `send` 会要求 agent 在回复开头原文引用这条追问；如果没有引用，结果里会带 `echo_warning`（加 `--no-echo` 可关闭）。`agentapi send-message --as-user` 本可以让追问显示成你发的，但 Antigravity 只允许它自己的定时任务这样用。到目前为止 agent 都照样回答了追问；如果哪次不回答，Claude 会改为新开一个对话。
+- 如果 language server 的版本和检查这些限制时的版本（2.40.0）不同，`status` 会加一条提醒，提示重新检查。
+- 测试环境：Windows 11，Antigravity 2.34、2.39 和 2.40（language server 2.40.0）。
 
 ## 相关项目
 

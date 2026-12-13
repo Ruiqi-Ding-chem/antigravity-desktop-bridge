@@ -7,7 +7,7 @@ model. The Antigravity window must be open. Read the README's risk section befor
   python -I agy_task.py status
   python -I agy_task.py models
   python -I agy_task.py new  --prompt-file F [--model gemini-4-neon-high] [--title T] [--wait 900] [--force]
-  python -I agy_task.py send CONVERSATION_ID --prompt-file F [--wait 900]
+  python -I agy_task.py send CONVERSATION_ID --prompt-file F [--wait 900] [--no-echo]
   python -I agy_task.py read CONVERSATION_ID [--all]
 
 Every command prints JSON. The app's local access token is passed only through the child process's
@@ -17,7 +17,7 @@ Environment: ANTIGRAVITY_LS_EXE (path to language_server.exe, if it is not found
 """
 import argparse, glob, json, os, re, subprocess, sys, time
 
-__version__ = '0.1.1'
+__version__ = '0.1.2'
 
 for _s in (sys.stdout, sys.stderr):
     try:
@@ -43,6 +43,17 @@ FULL_SLUG = re.compile(r'gemini-\d+(\.\d+)?-[a-z]+(-[a-z]+)*')
 QUIET_SECONDS = 6   # the transcript must be unchanged this long before an answer counts as final
 POLL_SECONDS = 3
 SAFE_ID = re.compile(r'[0-9A-Za-z-]{8,64}')
+# Follow-ups reach the agent as SYSTEM_MESSAGEs, and the Antigravity window does not show them as the user's
+# message, so the user sees only the replies. `agentapi send-message --as-user` would fix that but is refused
+# from outside ("--as-user can only be used by a sidecar, such as a scheduled automation"; language server
+# 2.40.0, 2026-12). So `send` asks the agent to open its reply by quoting the follow-up word for word.
+# When the language server version changes, `status` says to re-test --as-user once.
+FOLLOWUPS_CHECKED_ON = '2.40.0'
+ECHO_HEADING = 'Follow-up instruction (relayed):'
+ECHO_HEADER = ('[Relayed follow-up. Before doing anything else, start your reply with the heading "%s" followed '
+               'by the full text between the BEGIN and END markers below, copied word for word as a Markdown block '
+               'quote. Then carry it out as usual.]\n----- BEGIN FOLLOW-UP -----\n' % ECHO_HEADING)
+ECHO_FOOTER = '\n----- END FOLLOW-UP -----'
 
 
 def out(obj):
@@ -232,6 +243,11 @@ def cmd_status(a):
     if not h:
         problems.append('Antigravity is not running: open its window')
     res['ok'], res['problems'] = not problems, problems
+    v = h and h.get('lsVersion')
+    if v and v != FOLLOWUPS_CHECKED_ON:
+        res['note'] = ('language server %s differs from %s, where follow-ups were last checked. Re-test once '
+                       'whether `agentapi send-message --as-user` now works (then --no-echo is enough) and '
+                       'whether the model menu changed.' % (v, FOLLOWUPS_CHECKED_ON))
     out(res)
 
 
@@ -274,11 +290,18 @@ def cmd_new(a):
 def cmd_send(a):
     cid = check_id(a.conversation_id)
     prompt = read_prompt(a)
+    message = prompt if a.no_echo else ECHO_HEADER + prompt + ECHO_FOOTER
     before = len(turns(steps(cid)))
-    r = agentapi('send-message', cid, prompt)
+    r = agentapi('send-message', cid, message)
     if r.get('error'):
         die('send failed: %s' % json.dumps(r, ensure_ascii=False)[:500])
-    out(report(cid, wait_answer(cid, before, a.wait), None))
+    res = report(cid, wait_answer(cid, before, a.wait), None)
+    if not a.no_echo and res.get('answer'):
+        flat = ' '.join(res['answer'].split())
+        if ECHO_HEADING not in flat or ' '.join(prompt.split())[:30] not in flat:
+            res['echo_warning'] = ('the reply does not quote the follow-up, so the user cannot see in the '
+                                   'Antigravity window what was asked; tell them')
+    out(res)
 
 
 def cmd_read(a):
@@ -307,6 +330,8 @@ def build_parser():
     n.add_argument('--title', help='conversation title shown in the app')
     n.add_argument('--force', action='store_true',
                    help='send --model even if it is not a full slug or was removed from the menu')
+    s.add_argument('--no-echo', action='store_true',
+                   help="don't ask the agent to quote the follow-up at the start of its reply")
     r = sub.add_parser('read'); r.set_defaults(f=cmd_read); r.add_argument('conversation_id')
     r.add_argument('--all', action='store_true')
     return ap

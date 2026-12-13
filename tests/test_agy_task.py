@@ -28,6 +28,7 @@ class Base(unittest.TestCase):
         self._saved = {k: getattr(agy, k) for k in ('AG', 'BRAIN', 'hub', 'ls_cmd', 'pid_alive',
                                                      'QUIET_SECONDS', 'POLL_SECONDS')}
         agy.AG, agy.BRAIN = self.ag, self.brain
+        self._saved_find_exe = agy.find_exe
         agy.hub = lambda: {'pid': 4242, 'httpPort': 51234, 'csrfToken': TOKEN, 'lsVersion': '2.34.0'}
         agy.ls_cmd = lambda h: [sys.executable, FAKE]
         agy.QUIET_SECONDS, agy.POLL_SECONDS = 0, 0.01
@@ -137,9 +138,26 @@ class TestConversations(Base):
     def test_send(self):
         cid = self.call('new', '--prompt', 'first', '--model', 'gemini-4-neon-high')['conversation_id']
         res = self.call('send', cid, '--prompt', 'shorter please')
-        self.assertEqual(res['answer'], 'answer: shorter please')
+        self.assertEqual(res['answer'], 'answer: Follow-up instruction (relayed):\n> shorter please\n\ndone')
+        self.assertNotIn('echo_warning', res)
         self.assertEqual(res['model'], 'gemini-4-neon-high')
         self.assertEqual(self.call('read', cid)['turns'], 2)
+        sent = self.last_call()['args'][-1]
+        self.assertIn('BEGIN FOLLOW-UP', sent)
+        self.assertIn('shorter please', sent)
+
+    def test_send_no_echo(self):
+        cid = self.call('new', '--prompt', 'first')['conversation_id']
+        res = self.call('send', cid, '--prompt', 'shorter please', '--no-echo')
+        self.assertEqual(res['answer'], 'answer: shorter please')
+        self.assertEqual(self.last_call()['args'][-1], 'shorter please')
+        self.assertNotIn('echo_warning', res)
+
+    def test_send_echo_missing_warns(self):
+        cid = self.call('new', '--prompt', 'first')['conversation_id']
+        os.environ['FAKE_MODE'] = 'noecho'
+        res = self.call('send', cid, '--prompt', 'shorter please')
+        self.assertIn('echo_warning', res)
 
     def test_no_answer_before_wait_ends(self):
         os.environ['FAKE_MODE'] = 'noanswer'
@@ -186,6 +204,18 @@ class TestSetup(Base):
         self.assertFalse(res['ok'])
         self.assertFalse(res['antigravity_running'])
         self.assertTrue(any('not running' in p for p in res['problems']))
+
+    def test_status_notes_new_language_server(self):
+        agy.find_exe = lambda h=None: 'C:/fake/language_server.exe'
+        try:
+            agy.hub = lambda: {'pid': 1, 'httpPort': 2, 'csrfToken': TOKEN, 'lsVersion': agy.FOLLOWUPS_CHECKED_ON}
+            self.assertNotIn('note', self.call('status'))
+            agy.hub = lambda: {'pid': 1, 'httpPort': 2, 'csrfToken': TOKEN, 'lsVersion': '9.9.9'}
+            res = self.call('status')
+            self.assertIn('--as-user', res['note'])
+            self.assertNotIn(TOKEN, self.last_stdout)
+        finally:
+            agy.find_exe = self._saved_find_exe
 
     def test_models(self):
         write_jsonl(agy.transcript_path('conv-0003'), [

@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.2 (unreleased)
+
+- `send` asks the agent to open its reply by quoting the follow-up word for word, because the Antigravity window does not show follow-ups as the user's message. The result carries an `echo_warning` if the quote is missing; `--no-echo` turns this off.
+- Found that `agentapi send-message --as-user` is refused from outside ("can only be used by a sidecar, such as a scheduled automation", language server 2.40.0).
+- `status` adds a note when the language server version differs from 2.40.0, the version these limits were last checked on.
+- Tested with Antigravity 2.40 (language server 2.40.0).
+
 ## 0.1.1 (unreleased)
 
 - Found why runs landed on Hydrogen: agentapi honours `--model` only for models in the app's model menu, and silently runs the fallback model for anything else.
